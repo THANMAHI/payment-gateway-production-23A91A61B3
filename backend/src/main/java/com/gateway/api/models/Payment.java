@@ -3,6 +3,7 @@ package com.gateway.api.models;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.UUID; // <--- This was missing!
 
 @Data
 @Entity
@@ -22,7 +23,6 @@ public class Payment {
     private String method;
     private String status; // pending, success, failed
     
-    // New field for Deliverable 2
     @Column(columnDefinition = "boolean default false")
     private Boolean captured = false;
 
