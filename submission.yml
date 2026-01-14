@@ -1,0 +1,29 @@
+version: 1.0.0
+name: payment-gateway-production
+# Commands to set up the environment
+setup:
+  - echo "Building containers..."
+  - docker-compose build --no-cache
+
+# Commands to start the application
+start:
+  - echo "Starting services (Postgres, Redis, API, Worker, Dashboard)..."
+  - docker-compose up -d
+  - echo "Waiting for database initialization..."
+  - sleep 15
+
+# Commands to run tests (Optional, but good to have)
+test:
+  - echo "Running verification..."
+  - curl -f http://localhost:8000/api/v1/test/jobs/status || exit 1
+
+# Commands to verify the application is running correctly
+verify:
+  - name: Check API Health
+    command: curl -f http://localhost:8000/api/v1/test/jobs/status
+  - name: Check Redis Connection
+    command: docker exec gateway_api node -e "require('redis').createClient({url: process.env.REDIS_URL}).on('error', err => { console.error(err); process.exit(1); }).connect().then(() => process.exit(0));"
+
+# Commands to shut down the application
+shutdown:
+  - docker-compose down
